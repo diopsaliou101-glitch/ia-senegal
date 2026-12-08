@@ -20,11 +20,11 @@ canvas{width:100%;max-height:60vh;background:#000;border-radius:10px;object-fit:
 .m img,.m video{width:100%;height:90px;object-fit:cover;border-radius:6px}small{opacity:.75}
 #toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--gd);color:#fff;padding:10px 16px;border-radius:20px;display:none;z-index:9}
 </style></head><body>
-<header><b>🇸🇳 IA SÉNÉGAL</b><small style="opacity:.8">v1.2</small><nav id="nav"><button data-v="home" class="on">Accueil</button><button data-v="create">Créer</button><button data-v="edit">Éditeur</button><button data-v="proj">Projets</button><button data-v="media">Médias</button></nav></header>
+<header><b>🇸🇳 IA SÉNÉGAL</b><small style="opacity:.8">v1.3</small><nav id="nav"><button data-v="home" class="on">Accueil</button><button data-v="create">Créer</button><button data-v="edit">Éditeur</button><button data-v="proj">Projets</button><button data-v="media">Médias</button></nav></header>
 <main>
 <section id="v-home" class="on"><div class="hero"><h1>Créez et montez vos vidéos, gratuitement</h1><p>Tout se passe dans votre navigateur : aucun compte, aucun abonnement, aucune API payante. Vos fichiers restent sur votre appareil.</p><button class="y" data-go="create">Commencer</button></div>
 <div class="card"><b>Ce que fait cette version 1</b><ul><li>Texte → vidéo : chaque phrase devient une scène animée avec sous-titres.</li><li>Image → vidéo : effet de zoom animé (Ken Burns).</li><li>Montage : couper, réordonner, transitions, filtres, musique d’ambiance ou votre musique.</li><li>Voix off : voix IA française gratuite (incluse dans la vidéo exportée).</li><li>Son : 3 musiques générées (calme, afro rythmée, épique) ou votre musique, effets sonores sur les transitions, volume réglable ; la musique baisse quand la voix parle.</li><li>Export MP4 (WebM si votre navigateur ne sait pas faire du MP4), 720p ou 1080p.</li></ul>
-<b>Limites honnêtes</b><ul><li>Ce n’est pas encore de la génération IA : le « texte → vidéo » assemble automatiquement des scènes, il ne crée pas d’images réalistes.</li><li>Voix IA : bouton « Générer la voix IA » dans l’éditeur (téléchargement unique d’environ 30 Mo, internet nécessaire la première fois). Elle est incluse dans la vidéo exportée ; la voix de l’appareil, elle, ne s’entend qu’en aperçu.</li><li>La 4K n’est pas proposée : trop lourde pour un traitement dans le navigateur.</li><li>Export : la vidéo se joue en temps réel. Sur téléphone, gardez la page ouverte et l’écran allumé jusqu’au téléchargement.</li></ul></div></section>
+<b>Limites honnêtes</b><ul><li>Ce n’est pas encore de la génération IA : le « texte → vidéo » assemble automatiquement des scènes, il ne crée pas d’images réalistes.</li><li>Voix IA : bouton « Générer la voix IA » dans l’éditeur (téléchargement unique d’environ 30 Mo, internet nécessaire la première fois). Elle est incluse dans la vidéo exportée ; la voix de l’appareil, elle, ne s’entend qu’en aperçu.</li><li>La 4K n’est pas proposée : trop lourde pour un traitement dans le navigateur.</li><li>Export : sur Chrome récent, la vidéo est fabriquée image par image (export rapide). Sinon, elle se joue en temps réel : gardez alors la page ouverte et l’écran allumé.</li></ul></div></section>
 
 <section id="v-create"><div class="card"><b>Texte → vidéo</b><p><small>Une phrase ou un paragraphe = une scène. Durée calculée selon la longueur.</small></p><textarea id="script" rows="6" placeholder="Bienvenue au Sénégal. Dakar est une ville vivante. Découvrez notre culture…"></textarea><div class="row" style="margin-top:8px"><button id="gen">Générer la vidéo</button></div></div>
 <div class="card"><b>Image / vidéo → montage</b><p><small>Importez vos fichiers : chaque image devient une scène animée, chaque vidéo un clip.</small></p><div class="row"><input type="file" id="fcreate" accept="image/*,video/*" multiple><button id="auto" class="s">Montage automatique de ma bibliothèque</button></div></div></section>
@@ -107,12 +107,13 @@ if(st=='epique'){ch.forEach(f=>{tone(f/2,t0,bar,{type:'sawtooth',v:.03,a:.6,r:.6
 MB[st]=await new Promise((res,rej)=>{o.oncomplete=e=>res(e.renderedBuffer);const p=o.startRendering();if(p&&p.then)p.then(res,rej)});return MB[st]}
 function music(){stopMus();aud();if(STY[P.music]&&MB[P.music]){const b=ctx.createBufferSource();b.buffer=MB[P.music];b.loop=true;b.connect(mg);b.start();mus.push(b)}else if(M[P.music]){const e=M[P.music].el;hook(e,mg);e.loop=true;e.currentTime=0;e.play();mus.push(e)}}
 function stopMus(){mus.forEach(x=>{try{if(x.stop)x.stop();else if(x.pause)x.pause()}catch(e){}});mus=[]}
-/* Effets sonores de transition */
-function sfx(kind){if(!P.sfx||!ctx)return;const t=ctx.currentTime;if(!NB){NB=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate);const d=NB.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
-const s=ctx.createBufferSource(),f=ctx.createBiquadFilter(),g=ctx.createGain();s.buffer=NB;f.type='bandpass';f.Q.value=1.2;s.connect(f);f.connect(g);g.connect(out);
+/* Effets sonores de transition (marchent en direct et dans l'export rapide) */
+function sfxAt(c,t,to,kind){const nb=c.createBuffer(1,c.sampleRate,c.sampleRate),d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+const s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();s.buffer=nb;f.type='bandpass';f.Q.value=1.2;s.connect(f);f.connect(g);g.connect(to);
 if(kind=='glisse'){f.frequency.setValueAtTime(400,t);f.frequency.exponentialRampToValueAtTime(5000,t+.35);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.22,t+.15);g.gain.linearRampToValueAtTime(0,t+.45)}
-else{f.frequency.setValueAtTime(2500,t);f.frequency.exponentialRampToValueAtTime(700,t+.5);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.1,t+.1);g.gain.linearRampToValueAtTime(0,t+.55);[880,1318.5].forEach((fr,j)=>{const os=ctx.createOscillator(),og=ctx.createGain();os.frequency.value=fr;og.gain.setValueAtTime(.06/(j+1),t);og.gain.exponentialRampToValueAtTime(.001,t+.8);os.connect(og);og.connect(out);os.start(t);os.stop(t+.85)})}
+else{f.frequency.setValueAtTime(2500,t);f.frequency.exponentialRampToValueAtTime(700,t+.5);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.1,t+.1);g.gain.linearRampToValueAtTime(0,t+.55);[880,1318.5].forEach((fr,j)=>{const os=c.createOscillator(),og=c.createGain();os.frequency.value=fr;og.gain.setValueAtTime(.06/(j+1),t);og.gain.exponentialRampToValueAtTime(.001,t+.8);os.connect(og);og.connect(to);os.start(t);os.stop(t+.85)})}
 s.start(t);s.stop(t+.6)}
+function sfx(kind){if(P.sfx&&ctx)sfxAt(ctx,ctx.currentTime,out,kind)}
 /* Voix IA (Piper/VITS, open source, dans le navigateur) */
 async function genVoices(){const sc=P.scenes.filter(s=>s.text);if(!sc.length)return;try{if(!TTS){toast('Chargement de la voix IA (≈ 30 Mo, une seule fois)…');TTS=await import('https://cdn.jsdelivr.net/npm/@diffusionstudio/vits-web@1.0.3/+esm')}aud();let n=0;for(const s of sc){n++;const c=VB.get(s);if(c&&c.t==s.text)continue;toast('Voix IA : scène '+n+'/'+sc.length+'…');const wav=await TTS.predict({text:s.text,voiceId:'fr_FR-siwis-medium'},p=>{if(p&&p.total)toast('Téléchargement de la voix : '+Math.round(p.loaded*100/p.total)+' %')});const buf=await ctx.decodeAudioData(await wav.arrayBuffer());VB.set(s,{t:s.text,buf});s.dur=Math.max(s.dur,Math.ceil((buf.duration+.4)*2)/2)}toast('Voix IA prête ✔');render()}catch(e){console.error(e);toast('Voix IA indisponible ('+(e.message||'erreur')+')')}}
 $('#gv').onclick=()=>{P.voice=true;$('#vo').checked=true;genVoices()};
@@ -124,8 +125,45 @@ if(i!=cur){const prev=cur;cur=i;const s=P.scenes[i];if(prev>=0&&i>prev&&s.trans!
 raf=requestAnimationFrame(tick)};tick()}
 $('#pl').onclick=()=>playing?stop():play();
 /* Export */
-$('#ex').onclick=async()=>{if(exporting)return;if(!P.scenes.length)return toast('Ajoutez des scènes');if(!window.MediaRecorder)return toast('Export non supporté par ce navigateur');aud();if(P.voice)await genVoices();if(STY[P.music])await genMusic(P.music);let wl=null;try{wl=navigator.wakeLock&&await navigator.wakeLock.request('screen')}catch(e){}exporting=true;exBad=false;$('#ex').disabled=true;const mt=['video/mp4;codecs=avc1,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm'].find(m=>MediaRecorder.isTypeSupported(m));const st=cv.captureStream(30);dest.stream.getAudioTracks().forEach(x=>st.addTrack(x));const ch=[],r=new MediaRecorder(st,{mimeType:mt,videoBitsPerSecond:P.q>=1080?8e6:4e6});r.ondataavailable=e=>e.data.size&&ch.push(e.data);
-r.onstop=()=>{const ext=mt.includes('mp4')?'mp4':'webm',a=document.createElement('a');a.href=URL.createObjectURL(new Blob(ch,{type:mt}));a.download=(P.name||'video')+'.'+ext;a.click();exporting=false;$('#ex').disabled=false;try{wl&&wl.release()}catch(e){}toast(exBad?'Vidéo exportée, mais la page a été quittée pendant l’export : vérifiez-la, elle peut avoir des saccades':'Vidéo exportée en '+ext.toUpperCase())};
+/* Export rapide (WebCodecs) : la vidéo est fabriquée image par image, sans être rejouée */
+const AB=new Map();async function decodeMedia(id){if(AB.has(id))return AB.get(id);let b=null;try{b=await aud().decodeAudioData(await M[id].blob.arrayBuffer())}catch(e){b=null}AB.set(id,b);return b}
+async function renderAudio(T,sr){const OC=window.OfflineAudioContext||window.webkitOfflineAudioContext,o=new OC(2,Math.ceil(T*sr),sr),og=o.createGain();og.connect(o.destination);
+const mgo=o.createGain(),v=P.vol/100;mgo.gain.setValueAtTime(v,0);mgo.connect(og);
+const mb=STY[P.music]?await genMusic(P.music):M[P.music]?await decodeMedia(P.music):null;if(mb){const s=o.createBufferSource();s.buffer=mb;s.loop=true;s.connect(mgo);s.start(0)}
+let a=0;for(let i=0;i<P.scenes.length;i++){const sc=P.scenes[i];
+if(i>0&&sc.trans!='none'&&P.sfx)sfxAt(o,a,og,sc.trans);
+if(sc.type=='video'&&M[sc.mid]){const vb=await decodeMedia(sc.mid);if(vb){const s=o.createBufferSource();s.buffer=vb;s.connect(og);const st=Math.min(sc.start||0,vb.duration);s.start(a,st,Math.max(0,Math.min(sc.dur,vb.duration-st)))}}
+const vo=VB.get(sc);if(P.voice&&vo&&vo.t==sc.text){const s=o.createBufferSource();s.buffer=vo.buf;s.connect(og);s.start(a);mgo.gain.setTargetAtTime(v*.25,Math.max(0,a-.05),.08);mgo.gain.setTargetAtTime(v,a+vo.buf.duration,.35)}
+a+=sc.dur}
+return await new Promise((res,rej)=>{o.oncomplete=e=>res(e.renderedBuffer);const p=o.startRendering();if(p&&p.then)p.then(res,rej)})}
+const seekV=(v,t)=>new Promise(r=>{t=Math.max(0,Math.min(t,(v.duration||t+1)-.05));if(Math.abs(v.currentTime-t)<.01&&v.readyState>=2)return r();const done=()=>{clearTimeout(h);v.removeEventListener('seeked',done);r()},h=setTimeout(done,1500);v.addEventListener('seeked',done);v.currentTime=t});
+async function exportFast(){const W=cv.width,H=cv.height,fps=30,T=total(),N=Math.ceil(T*fps),br=P.q>=1080?8e6:4e6;
+const vc=[['avc1.640028','avc'],['avc1.4d0028','avc'],['avc1.42001f','avc'],['vp09.00.40.08','vp9']];let VC=null;
+for(const [c,m] of vc){try{const r=await VideoEncoder.isConfigSupported({codec:c,width:W,height:H,bitrate:br,framerate:fps});if(r.supported){VC=[c,m];break}}catch(e){}}
+if(!VC)throw new Error('pas d’encodeur vidéo');
+let AC=null;for(const [c,m] of [['mp4a.40.2','aac'],['opus','opus']]){try{const r=await AudioEncoder.isConfigSupported({codec:c,sampleRate:48000,numberOfChannels:2,bitrate:128000});if(r.supported){AC=[c,m];break}}catch(e){}}
+const {Muxer,ArrayBufferTarget}=await import('https://cdn.jsdelivr.net/npm/mp4-muxer@5.2.2/+esm');
+const mx=new Muxer({target:new ArrayBufferTarget(),video:{codec:VC[1],width:W,height:H,frameRate:fps},audio:AC?{codec:AC[1],numberOfChannels:2,sampleRate:48000}:undefined,fastStart:'in-memory',firstTimestampBehavior:'offset'});
+let err=null;const ve=new VideoEncoder({output:(c,m)=>mx.addVideoChunk(c,m),error:e=>err=e});ve.configure({codec:VC[0],width:W,height:H,bitrate:br,framerate:fps,...(VC[1]=='avc'?{avc:{format:'avc'}}:{})});
+// 1) bande son complète, calculée d'un coup
+if(AC){$('#ex').textContent='⏳ Son…';const ab=await renderAudio(T,48000),ae=new AudioEncoder({output:(c,m)=>mx.addAudioChunk(c,m),error:e=>err=e});ae.configure({codec:AC[0],sampleRate:48000,numberOfChannels:2,bitrate:128000});
+const L=ab.getChannelData(0),Rr=ab.numberOfChannels>1?ab.getChannelData(1):L,n=4800;for(let i=0;i<L.length;i+=n){const k=Math.min(n,L.length-i),d=new Float32Array(k*2);d.set(L.subarray(i,i+k),0);d.set(Rr.subarray(i,i+k),k);const ad=new AudioData({format:'f32-planar',sampleRate:48000,numberOfFrames:k,numberOfChannels:2,timestamp:Math.round(i/48000*1e6),data:d});ae.encode(ad);ad.close()}
+await ae.flush();ae.close()}
+// 2) images, une par une
+const S=P.scenes,starts=[];let acc=0;S.forEach(x=>{starts.push(acc);acc+=x.dur});
+for(let k=0;k<N;k++){if(err)throw err;const t=Math.min(k/fps,T-.001);let i=0;while(i<S.length-1&&t>=starts[i+1])i++;const lt=t-starts[i];
+const need=[];if(i>0&&lt<.5&&S[i].trans!='none')need.push([S[i-1],S[i-1].dur]);need.push([S[i],lt]);
+for(const [sc,l] of need)if(sc.type=='video'&&M[sc.mid])await seekV(M[sc.mid].el,(sc.start||0)+l);
+frame(t);const vf=new VideoFrame(cv,{timestamp:Math.round(k*1e6/fps),duration:Math.round(1e6/fps)});ve.encode(vf,{keyFrame:k%60==0});vf.close();
+while(ve.encodeQueueSize>8)await new Promise(r=>setTimeout(r,5));
+if(k%10==0){$('#ex').textContent='⏳ '+Math.round(k*100/N)+' %';await new Promise(r=>setTimeout(r,0))}}
+await ve.flush();ve.close();if(err)throw err;mx.finalize();return new Blob([mx.target.buffer],{type:'video/mp4'})}
+function saveBlob(b,ext){const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=(P.name||'video')+'.'+ext;document.body.appendChild(a);a.click();a.remove()}
+$('#ex').onclick=async()=>{if(exporting)return;if(!P.scenes.length)return toast('Ajoutez des scènes');stop();aud();if(P.voice)await genVoices();if(STY[P.music])await genMusic(P.music);let wl=null;try{wl=navigator.wakeLock&&await navigator.wakeLock.request('screen')}catch(e){}exporting=true;exBad=false;$('#ex').disabled=true;
+const fin=m=>{exporting=false;$('#ex').disabled=false;$('#ex').textContent='⬇ Exporter la vidéo';try{wl&&wl.release()}catch(e){}if(m)toast(m)};
+if(window.VideoEncoder&&window.AudioData&&window.VideoFrame){try{toast('Export rapide en cours…');const b=await exportFast();saveBlob(b,'mp4');pos=0;$('#sk').value=0;return fin('Vidéo exportée en MP4 ✔')}catch(e){console.error(e);toast('Export rapide impossible, export classique…')}}
+if(!window.MediaRecorder)return fin('Export non supporté par ce navigateur');const mt=['video/mp4;codecs=avc1,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm'].find(m=>MediaRecorder.isTypeSupported(m));const st=cv.captureStream(30);dest.stream.getAudioTracks().forEach(x=>st.addTrack(x));const ch=[],r=new MediaRecorder(st,{mimeType:mt,videoBitsPerSecond:P.q>=1080?8e6:4e6});r.ondataavailable=e=>e.data.size&&ch.push(e.data);
+r.onstop=()=>{const ext=mt.includes('mp4')?'mp4':'webm';saveBlob(new Blob(ch,{type:mt}),ext);fin(exBad?'Vidéo exportée, mais la page a été quittée pendant l’export : vérifiez-la, elle peut avoir des saccades':'Vidéo exportée en '+ext.toUpperCase())};
 pos=0;toast('Export en cours : la vidéo se joue en temps réel, ne changez pas d’onglet');r.start();play(true,()=>setTimeout(()=>r.stop(),300))};
 /* Projets */
 $('#sv').onclick=async()=>{await tx('p','readwrite',s=>s.put(P));toast('Projet sauvegardé sur cet appareil')};
