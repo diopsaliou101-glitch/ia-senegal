@@ -1,0 +1,110 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>IA SÉNÉGAL</title>
+<style>
+:root{--g:#00853F;--gd:#0b3d24;--y:#FDEF42;--bg:#f4f9f5;--t:#10241a;--c:#fff;--b:#d5e5da;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1a12;--t:#e8f3ec;--c:#14281c;--b:#25402f}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--t);font:16px/1.5 system-ui,sans-serif}
+header{background:var(--g);color:#fff;display:flex;align-items:center;gap:12px;padding:10px 14px;flex-wrap:wrap;border-bottom:4px solid var(--y)}
+header b{font-size:20px}nav{display:flex;gap:6px;flex-wrap:wrap}
+button,select,input,textarea{font:inherit;color:inherit}
+button{background:var(--g);color:#fff;border:0;border-radius:8px;padding:8px 14px;cursor:pointer}
+button.s{background:var(--c);color:var(--t);border:1px solid var(--b)}button.y{background:var(--y);color:#222;font-weight:700}
+nav button{background:transparent;border:1px solid #fff8}nav button.on{background:#fff;color:var(--g)}
+main{max-width:1100px;margin:auto;padding:14px}section{display:none}section.on{display:block}
+.card{background:var(--c);border:1px solid var(--b);border-radius:12px;padding:14px;margin-bottom:12px}
+.hero{background:linear-gradient(135deg,var(--g),var(--gd));color:#fff;border-radius:16px;padding:28px 18px}.hero h1{margin:0 0 8px}
+textarea,input,select{background:var(--c);border:1px solid var(--b);border-radius:8px;padding:8px;width:100%}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row>*{width:auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+canvas{width:100%;max-height:60vh;background:#000;border-radius:10px;object-fit:contain}
+.sc{display:grid;gap:6px;grid-template-columns:1fr 1fr 1fr}.sc textarea{grid-column:1/-1}
+.m img,.m video{width:100%;height:90px;object-fit:cover;border-radius:6px}small{opacity:.75}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--gd);color:#fff;padding:10px 16px;border-radius:20px;display:none;z-index:9}
+</style></head><body>
+<header><b>🇸🇳 IA SÉNÉGAL</b><nav id="nav"><button data-v="home" class="on">Accueil</button><button data-v="create">Créer</button><button data-v="edit">Éditeur</button><button data-v="proj">Projets</button><button data-v="media">Médias</button></nav></header>
+<main>
+<section id="v-home" class="on"><div class="hero"><h1>Créez et montez vos vidéos, gratuitement</h1><p>Tout se passe dans votre navigateur : aucun compte, aucun abonnement, aucune API payante. Vos fichiers restent sur votre appareil.</p><button class="y" data-go="create">Commencer</button></div>
+<div class="card"><b>Ce que fait cette version 1</b><ul><li>Texte → vidéo : chaque phrase devient une scène animée avec sous-titres.</li><li>Image → vidéo : effet de zoom animé (Ken Burns).</li><li>Montage : couper, réordonner, transitions, filtres, musique d’ambiance ou votre musique.</li><li>Voix off : voix de votre appareil (aperçu en direct).</li><li>Export MP4 (WebM si votre navigateur ne sait pas faire du MP4), 720p ou 1080p.</li></ul>
+<b>Limites honnêtes</b><ul><li>Ce n’est pas encore de la génération IA : le « texte → vidéo » assemble automatiquement des scènes, il ne crée pas d’images réalistes.</li><li>Voix IA : bouton « Générer la voix IA » dans l’éditeur (téléchargement unique d’environ 30 Mo, internet nécessaire la première fois). Elle est incluse dans la vidéo exportée ; la voix de l’appareil, elle, ne s’entend qu’en aperçu.</li><li>La 4K n’est pas proposée : trop lourde pour un traitement dans le navigateur.</li><li>Utilisez Chrome, Edge ou Firefox récents sur ordinateur pour un export fiable.</li></ul></div></section>
+
+<section id="v-create"><div class="card"><b>Texte → vidéo</b><p><small>Une phrase ou un paragraphe = une scène. Durée calculée selon la longueur.</small></p><textarea id="script" rows="6" placeholder="Bienvenue au Sénégal. Dakar est une ville vivante. Découvrez notre culture…"></textarea><div class="row" style="margin-top:8px"><button id="gen">Générer la vidéo</button></div></div>
+<div class="card"><b>Image / vidéo → montage</b><p><small>Importez vos fichiers : chaque image devient une scène animée, chaque vidéo un clip.</small></p><div class="row"><input type="file" id="fcreate" accept="image/*,video/*" multiple><button id="auto" class="s">Montage automatique de ma bibliothèque</button></div></div></section>
+
+<section id="v-edit"><div class="card"><canvas id="cv" width="1280" height="720"></canvas><input type="range" id="sk" min="0" max="1000" value="0" style="margin-top:8px"><div class="row"><button id="pl">▶ Lecture</button><button id="ex" class="y">⬇ Exporter la vidéo</button><button id="sv" class="s">💾 Sauvegarder</button><span id="info"><small></small></span></div></div>
+<div class="card"><div class="row"><input id="pn" placeholder="Nom du projet" style="width:200px"><select id="fmt"><option>16:9</option><option>9:16</option><option>1:1</option></select><select id="q"><option value="720">720p</option><option value="1080">1080p</option></select><select id="mu"><option value="none">Sans musique</option><option value="amb">Ambiance générée</option></select><label><input type="checkbox" id="vo" style="width:auto"> Voix off</label><button class="s" id="gv">🎙 Générer la voix IA</button><label><input type="checkbox" id="sb" checked style="width:auto"> Sous-titres</label></div></div>
+<div class="card"><div class="row"><b>Scènes</b><button class="s" id="addt">+ Texte</button><button class="s" id="addm">+ Média de la bibliothèque</button></div><div id="list"></div></div></section>
+
+<section id="v-proj"><div class="card"><b>Mes projets</b> <button class="s" id="np">+ Nouveau</button><div id="plist"></div></div></section>
+<section id="v-media"><div class="card"><b>Bibliothèque</b> <input type="file" id="fm" accept="image/*,video/*,audio/*" multiple><div class="grid" id="mg" style="margin-top:10px"></div></div></section>
+</main><div id="toast"></div>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const PAL=[['#00853F','#0b3d24'],['#0b3d24','#00853F'],['#006b32','#000'],['#00853F','#6b5f00']];
+const newP=()=>({id:crypto.randomUUID(),name:'Mon projet',scenes:[],music:'none',voice:false,subs:true,fmt:'16:9',q:720});
+let P=newP(),M={},playing=false,cur=-1,raf,ctx,dest,mus=[],onEnd=null,pos=0,vs=[],VB=new WeakMap(),TTS=null;
+const cv=$('#cv'),cx=cv.getContext('2d');
+const toast=m=>{const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',3000)};
+const esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+/* IndexedDB */
+const db=new Promise(r=>{try{const q=indexedDB.open('iasenegal',1);q.onupgradeneeded=()=>{q.result.createObjectStore('p',{keyPath:'id'});q.result.createObjectStore('m',{keyPath:'id'})};q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)}catch(e){r(null)}});
+const tx=async(s,m,f)=>{const d=await db;if(!d)return[];return new Promise(res=>{const t=d.transaction(s,m),o=f(t.objectStore(s));t.oncomplete=()=>res(o.result);t.onerror=()=>res([])})};
+/* Navigation */
+function go(v){$$('section').forEach(s=>s.classList.toggle('on',s.id=='v-'+v));$$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v==v));if(v=='proj')listP();if(v=='media')listM();if(v=='edit')render()}
+$$('[data-v]').forEach(b=>b.onclick=()=>go(b.dataset.v));$$('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
+/* Médias */
+function reg(r){const m=M[r.id]={...r,url:URL.createObjectURL(r.blob)};if(r.type=='image'){m.el=new Image;m.el.src=m.url}else{const e=m.el=document.createElement(r.type=='video'?'video':'audio');e.src=m.url;e.preload='auto';e.playsInline=true;e.crossOrigin='anonymous'}}
+async function imp(files){const out=[];for(const f of files){const type=f.type.split('/')[0];if(!['image','video','audio'].includes(type))continue;const r={id:crypto.randomUUID(),name:f.name,type,blob:f};reg(r);await tx('m','readwrite',s=>s.put(r));out.push(r)}toast(out.length+' fichier(s) importé(s)');return out}
+function listM(){$('#mg').innerHTML=Object.values(M).map(m=>`<div class="card m" style="margin:0">${m.type=='image'?`<img src="${m.url}">`:m.type=='video'?`<video src="${m.url}" muted></video>`:'<div style="height:90px;display:grid;place-items:center;font-size:32px">🎵</div>'}<small>${esc(m.name)}</small><div class="row"><button class="s" data-add="${m.id}">+</button><button class="s" data-del="${m.id}">🗑</button></div></div>`).join('')||'<small>Aucun fichier. Importez images, vidéos ou musiques.</small>'}
+$('#mg').onclick=async e=>{const a=e.target.dataset.add,d=e.target.dataset.del;if(a)addM(a);if(d){delete M[d];await tx('m','readwrite',s=>s.delete(d));listM()}};
+$('#fm').onchange=async e=>{await imp(e.target.files);listM();e.target.value=''};
+function addM(id){const m=M[id];if(m.type=='audio'){P.music=id;toast('Musique définie pour le projet');return}P.scenes.push({type:m.type,mid:id,text:'',dur:m.type=='image'?4:5,trans:'fondu',fx:'none',start:0,bg:0});toast('Scène ajoutée')}
+$('#fcreate').onchange=async e=>{const rs=await imp(e.target.files);rs.filter(r=>r.type!='audio').forEach(r=>addM(r.id));if(rs.length)go('edit');e.target.value=''};
+$('#auto').onclick=()=>{const v=Object.values(M).filter(m=>m.type!='audio');if(!v.length)return toast('Importez d’abord des images ou vidéos');P.scenes=[];v.forEach(m=>addM(m.id));const a=Object.values(M).find(m=>m.type=='audio');P.music=a?a.id:'amb';go('edit')};
+/* Texte → vidéo */
+$('#gen').onclick=()=>{const parts=$('#script').value.split(/\n+/).flatMap(p=>p.match(/[^.!?]+[.!?]*/g)||[]).map(s=>s.trim()).filter(Boolean);if(!parts.length)return toast('Écrivez un texte');P.scenes=parts.map((t,i)=>({type:'text',text:t,dur:Math.max(3,Math.round(t.split(/\s+/).length*.45*10)/10),trans:'fondu',fx:'none',bg:i,start:0,mid:null}));P.music='amb';P.voice=true;go('edit')};
+/* Rendu */
+function size(){const f=P.fmt.split(':').map(Number),s=+P.q,w=f[0]>=f[1];cv.width=w?Math.round(s*f[0]/f[1]):s;cv.height=w?s:Math.round(s*f[1]/f[0])}
+function wrap(t,mw){const l=[];let c='';for(const x of t.split(' ')){const n=c?c+' '+x:x;if(cx.measureText(n).width>mw&&c){l.push(c);c=x}else c=n}l.push(c);return l}
+function drawS(s,lt){const W=cv.width,H=cv.height,k=Math.min(1,lt/s.dur),big=s.type=='text';
+if(big){const c=PAL[(s.bg||0)%PAL.length],g=cx.createLinearGradient(0,0,W,H);g.addColorStop(0,c[0]);g.addColorStop(1,c[1]);cx.fillStyle=g;cx.fillRect(0,0,W,H)}
+else{cx.fillStyle='#000';cx.fillRect(0,0,W,H);const e=M[s.mid]&&M[s.mid].el;if(e){const w=e.naturalWidth||e.videoWidth,h=e.naturalHeight||e.videoHeight;if(w){const r=Math.max(W/w,H/h)*(s.type=='image'?1+.12*k:1);cx.filter=s.fx||'none';cx.drawImage(e,(W-w*r)/2,(H-h*r)/2,w*r,h*r);cx.filter='none'}}}
+if(!s.text||(!big&&!P.subs))return;const fs=Math.round(H*(big?.07:.042));cx.font=`700 ${fs}px system-ui,sans-serif`;cx.textAlign='center';cx.textBaseline='middle';const L=wrap(s.text,W*.82),lh=fs*1.3,y0=big?H/2-(L.length-1)*lh/2:H*.9-(L.length-1)*lh;
+cx.save();if(big)cx.globalAlpha=Math.min(1,lt/.6);L.forEach((l,j)=>{const y=y0+j*lh;if(!big){cx.fillStyle='rgba(0,0,0,.6)';const w=cx.measureText(l).width;cx.fillRect(W/2-w/2-12,y-lh/2,w+24,lh)}cx.fillStyle=big&&j==0&&L.length==1?'#FDEF42':'#fff';cx.fillText(l,W/2,y)});cx.restore()}
+const total=()=>P.scenes.reduce((a,s)=>a+s.dur,0);
+function frame(t){const S=P.scenes;if(!S.length){cx.fillStyle='#0b3d24';cx.fillRect(0,0,cv.width,cv.height);cx.fillStyle='#FDEF42';cx.font='700 32px system-ui';cx.textAlign='center';cx.fillText('Ajoutez des scènes',cv.width/2,cv.height/2);return -1}
+let a=0,i=0;for(;i<S.length-1&&t>=a+S[i].dur;i++)a+=S[i].dur;const s=S[i],lt=t-a;
+if(i>0&&lt<.5&&s.trans!='none'){const p=lt/.5;drawS(S[i-1],S[i-1].dur);cx.save();if(s.trans=='fondu')cx.globalAlpha=p;else cx.translate(cv.width*(1-p),0);drawS(s,lt);cx.restore()}else drawS(s,lt);return i}
+function render(){size();$('#pn').value=P.name;$('#fmt').value=P.fmt;$('#q').value=P.q;$('#vo').checked=P.voice;$('#sb').checked=P.subs;
+$('#mu').innerHTML='<option value="none">Sans musique</option><option value="amb">Ambiance générée</option>'+Object.values(M).filter(m=>m.type=='audio').map(m=>`<option value="${m.id}">${esc(m.name)}</option>`).join('');$('#mu').value=P.music;
+$('#info').innerHTML=`<small>${P.scenes.length} scène(s) · ${total().toFixed(1)} s</small>`;
+$('#list').innerHTML=P.scenes.map((s,i)=>`<div class="card"><div class="sc"><b>${i+1}. ${s.type=='text'?'Texte':s.type=='image'?'Image':'Vidéo'}</b><span></span><span style="text-align:right"><button class="s" data-a="up" data-i="${i}">↑</button> <button class="s" data-a="dn" data-i="${i}">↓</button> <button class="s" data-a="rm" data-i="${i}">✕</button></span><textarea rows="2" data-k="text" data-i="${i}" placeholder="${s.type=='text'?'Texte':'Sous-titre'}">${esc(s.text)}</textarea><label><small>Durée (s)</small><input type="number" min="1" step=".5" value="${s.dur}" data-k="dur" data-i="${i}"></label><label><small>Transition</small><select data-k="trans" data-i="${i}">${['fondu','glisse','none'].map(o=>`<option ${o==s.trans?'selected':''}>${o}</option>`).join('')}</select></label>${s.type=='video'?`<label><small>Début coupe (s)</small><input type="number" min="0" step=".5" value="${s.start}" data-k="start" data-i="${i}"></label>`:''}${s.type!='text'?`<label><small>Filtre</small><select data-k="fx" data-i="${i}">${[['none','Aucun'],['grayscale(1)','Noir et blanc'],['sepia(.8)','Sépia'],['contrast(1.3) saturate(1.4)','Éclatant']].map(o=>`<option value="${o[0]}" ${o[0]==s.fx?'selected':''}>${o[1]}</option>`).join('')}</select></label>`:`<label><small>Fond</small><select data-k="bg" data-i="${i}">${PAL.map((_,j)=>`<option value="${j}" ${j==s.bg?'selected':''}>Style ${j+1}</option>`).join('')}</select></label>`}</div></div>`).join('')||'<small>Aucune scène.</small>';frame(pos*total())}
+$('#list').onchange=$('#list').oninput=e=>{const k=e.target.dataset.k;if(!k)return;const s=P.scenes[e.target.dataset.i],v=e.target.value;s[k]=['dur','start','bg'].includes(k)?Math.max(0,+v||0):v;if(k=='dur'&&s.dur<1)s.dur=1;if(e.type=='change')render()};
+$('#list').onclick=e=>{const a=e.target.dataset.a,i=+e.target.dataset.i,S=P.scenes;if(!a)return;if(a=='rm')S.splice(i,1);else{const j=a=='up'?i-1:i+1;if(j>=0&&j<S.length)[S[i],S[j]]=[S[j],S[i]]}render()};
+$('#addt').onclick=()=>{P.scenes.push({type:'text',text:'Nouveau texte',dur:3,trans:'fondu',fx:'none',bg:P.scenes.length,start:0});render()};
+$('#addm').onclick=()=>go('media');
+$('#pn').oninput=e=>P.name=e.target.value;$('#fmt').onchange=e=>{P.fmt=e.target.value;size();frame(pos*total())};$('#q').onchange=e=>{P.q=+e.target.value;size();frame(pos*total())};$('#mu').onchange=e=>P.music=e.target.value;$('#vo').onchange=e=>P.voice=e.target.checked;$('#sb').onchange=e=>{P.subs=e.target.checked;frame(pos*total())};
+$('#sk').oninput=e=>{if(playing)stop();pos=e.target.value/1000;const T=total(),i=frame(pos*T);const s=P.scenes[i];if(s&&s.type=='video'&&M[s.mid]){let a=0;for(let j=0;j<i;j++)a+=P.scenes[j].dur;const v=M[s.mid].el;v.currentTime=(s.start||0)+pos*T-a;v.onseeked=()=>frame(pos*T)}};
+/* Audio */
+function aud(){if(!ctx){ctx=new (window.AudioContext||window.webkitAudioContext)();dest=ctx.createMediaStreamDestination()}ctx.resume();return ctx}
+function hook(el){if(!el._s){el._s=ctx.createMediaElementSource(el);el._s.connect(ctx.destination);el._s.connect(dest)}}
+function music(){stopMus();aud();if(P.music=='amb'){const g=ctx.createGain();g.gain.value=.05;g.connect(ctx.destination);g.connect(dest);[130.8,164.8,196,261.6].forEach((f,i)=>{const o=ctx.createOscillator();o.type=i%2?'triangle':'sine';o.frequency.value=f;o.connect(g);o.start();mus.push(o)});mus.push(g)}else if(M[P.music]){const e=M[P.music].el;hook(e);e.loop=true;e.currentTime=0;e.play();mus.push(e)}}
+function stopMus(){mus.forEach(x=>{if(x.stop)x.stop();else if(x.pause)x.pause();if(x.disconnect&&!x.pause)x.disconnect()});mus=[]}
+/* Voix IA (Piper/VITS, open source, dans le navigateur) */
+async function genVoices(){const sc=P.scenes.filter(s=>s.text);if(!sc.length)return;try{if(!TTS){toast('Chargement de la voix IA (≈ 30 Mo, une seule fois)…');TTS=await import('https://cdn.jsdelivr.net/npm/@diffusionstudio/vits-web@1.0.3/+esm')}aud();let n=0;for(const s of sc){n++;const c=VB.get(s);if(c&&c.t==s.text)continue;toast('Voix IA : scène '+n+'/'+sc.length+'…');const wav=await TTS.predict({text:s.text,voiceId:'fr_FR-siwis-medium'},p=>{if(p&&p.total)toast('Téléchargement de la voix : '+Math.round(p.loaded*100/p.total)+' %')});const buf=await ctx.decodeAudioData(await wav.arrayBuffer());VB.set(s,{t:s.text,buf});s.dur=Math.max(s.dur,Math.ceil((buf.duration+.4)*2)/2)}toast('Voix IA prête ✔');render()}catch(e){console.error(e);toast('Voix IA indisponible ('+(e.message||'erreur')+')')}}
+$('#gv').onclick=()=>{P.voice=true;$('#vo').checked=true;genVoices()};
+/* Lecture */
+function stop(){playing=false;cancelAnimationFrame(raf);stopMus();speechSynthesis.cancel();vs.forEach(b=>{try{b.stop()}catch(e){}});vs=[];P.scenes.forEach(s=>{if(s.type=='video'&&M[s.mid])M[s.mid].el.pause()});$('#pl').textContent='▶ Lecture'}
+function play(exp,done){if(!P.scenes.length)return toast('Ajoutez des scènes');const T=total();if(pos>=.999)pos=0;stop();playing=true;cur=-1;onEnd=done;$('#pl').textContent='⏸ Pause';if(P.music!='none')music();else aud();const t0=performance.now()-pos*T*1000;
+const tick=()=>{if(!playing)return;const t=(performance.now()-t0)/1000;if(t>=T){pos=1;stop();$('#sk').value=1000;frame(T-.01);if(onEnd)onEnd();return}pos=t/T;$('#sk').value=pos*1000;const i=frame(t);
+if(i!=cur){cur=i;const s=P.scenes[i];P.scenes.forEach(x=>{if(x.type=='video'&&M[x.mid])M[x.mid].el.pause()});if(s.type=='video'&&M[s.mid]){const v=M[s.mid].el;hook(v);v.currentTime=s.start||0;v.play()}const vb=VB.get(s);if(P.voice&&vb&&vb.t==s.text){const b=ctx.createBufferSource();b.buffer=vb.buf;b.connect(ctx.destination);b.connect(dest);b.start();vs.push(b)}else if(P.voice&&s.text&&!exp){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(s.text);u.lang='fr-FR';speechSynthesis.speak(u)}}
+raf=requestAnimationFrame(tick)};tick()}
+$('#pl').onclick=()=>playing?stop():play();
+/* Export */
+$('#ex').onclick=async()=>{if(!P.scenes.length)return toast('Ajoutez des scènes');if(!window.MediaRecorder)return toast('Export non supporté par ce navigateur');aud();if(P.voice)await genVoices();const mt=['video/mp4;codecs=avc1,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm'].find(m=>MediaRecorder.isTypeSupported(m));const st=cv.captureStream(30);dest.stream.getAudioTracks().forEach(x=>st.addTrack(x));const ch=[],r=new MediaRecorder(st,{mimeType:mt,videoBitsPerSecond:P.q>=1080?8e6:4e6});r.ondataavailable=e=>e.data.size&&ch.push(e.data);
+r.onstop=()=>{const ext=mt.includes('mp4')?'mp4':'webm',a=document.createElement('a');a.href=URL.createObjectURL(new Blob(ch,{type:mt}));a.download=(P.name||'video')+'.'+ext;a.click();toast('Vidéo exportée en '+ext.toUpperCase())};
+pos=0;toast('Export en cours : la vidéo se joue en temps réel, ne changez pas d’onglet');r.start();play(true,()=>setTimeout(()=>r.stop(),300))};
+/* Projets */
+$('#sv').onclick=async()=>{await tx('p','readwrite',s=>s.put(P));toast('Projet sauvegardé sur cet appareil')};
+async function listP(){const a=await tx('p','readonly',s=>s.getAll());$('#plist').innerHTML=(a||[]).map(p=>`<div class="card row"><b style="flex:1">${esc(p.name)}</b><small>${p.scenes.length} scène(s)</small><button data-o="${p.id}">Ouvrir</button><button class="s" data-x="${p.id}">🗑</button></div>`).join('')||'<p><small>Aucun projet sauvegardé.</small></p>';$('#plist').onclick=async e=>{const o=e.target.dataset.o,x=e.target.dataset.x;if(o){P=a.find(p=>p.id==o);pos=0;go('edit')}if(x){await tx('p','readwrite',s=>s.delete(x));listP()}}}
+$('#np').onclick=()=>{P=newP();pos=0;go('edit')};
+(async()=>{const a=await tx('m','readonly',s=>s.getAll());(a||[]).forEach(reg);render()})();
+</script></body></html>
