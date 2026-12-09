@@ -1,7 +1,7 @@
 /* IA Sénégal : fonctionnement hors-ligne (service worker) */
-const V = 'ias-v1.8';
-const CORE = ['./ia-senegal.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
-const LIBS = ['https://cdn.jsdelivr.net/npm/mp4-muxer@5.2.2/+esm'];
+const V = 'ias-v1.17';
+const CORE = ['./ia-senegal.html', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
+const LIBS = ['https://cdn.jsdelivr.net/npm/mp4-muxer@5.2.2/+esm', 'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/+esm'];
 
 self.addEventListener('install', e => {
   e.waitUntil((async () => {
@@ -27,7 +27,8 @@ self.addEventListener('fetch', e => {
     e.respondWith((async () => {
       try {
         const n = await fetch(r, { cache: 'no-store' });
-        if (n.ok) (await caches.open(V)).put('./ia-senegal.html', n.clone());
+        // On ne garde que la vraie page de l'application (pas la page de redirection)
+        if (n.ok && !n.redirected && u.pathname.endsWith('/ia-senegal.html')) (await caches.open(V)).put('./ia-senegal.html', n.clone());
         return n;
       } catch (_) {
         return (await caches.match('./ia-senegal.html')) || Response.error();
