@@ -1,5 +1,5 @@
 /* IA Sénégal : fonctionnement hors-ligne (service worker) */
-const V = 'ias-v1.17';
+const V = 'ias-v1.33';
 const CORE = ['./ia-senegal.html', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 const LIBS = ['https://cdn.jsdelivr.net/npm/mp4-muxer@5.2.2/+esm', 'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/+esm'];
 
@@ -34,6 +34,11 @@ self.addEventListener('fetch', e => {
         return (await caches.match('./ia-senegal.html')) || Response.error();
       }
     })());
+    return;
+  }
+  // Aides vocales (aide-*.webm) : d'abord internet pour avoir la dernière version, sinon la copie gardée
+  if (u.origin === location.origin && /\/aide-[\w-]+\.webm$/.test(u.pathname)) {
+    e.respondWith(fetch(r).then(n => { if (n.ok) { const c = n.clone(); caches.open(V).then(k => k.put(r, c)); } return n; }).catch(() => caches.match(r).then(m => m || Response.error())));
     return;
   }
   // Fichiers du site et bibliothèques versionnées (jsdelivr) : d'abord la copie gardée
